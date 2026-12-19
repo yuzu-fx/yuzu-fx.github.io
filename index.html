@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ゆずのファンダ手帳 Web版</title>
+<meta name="description" content="チャートを開く前に1〜2分。今日の経済指標・ドル円とゴールドのニュース・各国の金利・用語を1ページで確認できる、ゆず先生のFX初心者教室の手帳です。">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFD43B">
+<link rel="icon" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<style>
+:root{
+  --yuzu:#FFD43B; --yuzu-d:#F2B705; --ink:#1F2328; --sub:#5B6470; --line:#E7E2D3;
+  --bg:#FFFBEF; --card:#FFFFFF; --red:#E5484D; --blue:#2F6FEB; --green:#1F9D55;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;font-size:16px;line-height:1.7;-webkit-text-size-adjust:100%}
+a{color:var(--blue)}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px 40px}
+
+/* ヘッダー */
+header{background:var(--yuzu);padding:14px 14px 12px}
+header .in{max-width:560px;margin:0 auto;display:flex;gap:12px;align-items:center}
+header img{width:52px;height:52px;border-radius:50%;border:3px solid #fff;flex:none}
+header h1{margin:0;font-size:20px;line-height:1.3;font-weight:800}
+header p{margin:2px 0 0;font-size:13px;color:#4a3d00}
+
+/* 上の目次 */
+nav{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line)}
+nav .in{max-width:560px;margin:0 auto;display:flex;overflow-x:auto;scrollbar-width:none}
+nav .in::-webkit-scrollbar{display:none}
+nav a{flex:none;padding:12px 13px;font-size:14px;font-weight:700;color:var(--ink);text-decoration:none;white-space:nowrap}
+nav a.on{box-shadow:inset 0 -3px 0 var(--yuzu-d)}
+
+section{margin-top:18px}
+h2{font-size:19px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+h2 .n{background:var(--ink);color:#fff;border-radius:6px;font-size:13px;padding:1px 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.lead{font-size:14px;color:var(--sub);margin:0 0 10px}
+.small{font-size:13px;color:var(--sub)}
+
+/* 今日 */
+.today{font-size:15px;font-weight:700;margin:0 0 8px}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px dashed var(--line)}
+.steps li:first-child{border-top:0}
+.steps input{width:22px;height:22px;margin-top:2px;accent-color:var(--yuzu-d);flex:none}
+.steps b{display:block}
+.steps span{font-size:14px;color:var(--sub)}
+.steps li.done b{text-decoration:line-through;color:var(--sub)}
+
+/* 市場の時間 */
+.sess{display:grid;grid-template-columns:1fr auto;gap:0;font-size:15px}
+.sess div{padding:9px 2px;border-top:1px solid var(--line)}
+.sess div:nth-child(-n+2){border-top:0}
+.sess .now{font-weight:800}
+.sess .now::before{content:"いま ";color:var(--red);font-size:12px;font-weight:800}
+.tag{display:inline-block;font-size:12px;border-radius:999px;padding:0 8px;background:#FFF1C2;margin-left:6px;font-weight:700}
+
+/* タブ */
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{flex:1;font:inherit;font-weight:700;font-size:15px;padding:9px 0;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+.tv{min-height:120px}
+.tv .tradingview-widget-copyright{font-size:11px;color:var(--sub);text-align:right}
+
+/* 手帳 */
+label{display:block;font-size:14px;font-weight:700;margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid #D8D2BF;border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:64px;resize:vertical}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;font:inherit;font-size:15px;font-weight:700;padding:9px 0;border-radius:10px;border:1px solid #D8D2BF;background:#fff;color:var(--ink)}
+.seg button.on[data-v="買いの日"]{background:#E8F7EE;border-color:var(--green);color:var(--green)}
+.seg button.on[data-v="売りの日"]{background:#FDECEC;border-color:var(--red);color:var(--red)}
+.seg button.on[data-v="見送りの日"]{background:#EEF0F3;border-color:var(--sub);color:var(--ink)}
+.btn{display:block;width:100%;font:inherit;font-weight:800;font-size:16px;padding:13px;border-radius:12px;border:0;background:var(--yuzu);color:var(--ink);margin-top:12px;text-align:center;text-decoration:none}
+.btn.sub{background:#fff;border:1px solid var(--line);font-weight:700}
+.log{list-style:none;padding:0;margin:0}
+.log li{border-top:1px solid var(--line);padding:10px 0;font-size:14px}
+.log li:first-child{border-top:0}
+.log .d{font-weight:800}
+.log .x{float:right;background:none;border:0;color:var(--sub);font-size:13px;text-decoration:underline}
+.saved{color:var(--green);font-weight:700;font-size:14px;text-align:center;margin-top:8px;min-height:1.5em}
+
+/* 用語 */
+details{border-top:1px solid var(--line);padding:2px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:700;padding:10px 0;list-style:none;display:flex;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"＋";color:var(--sub)}
+details[open] summary::after{content:"－"}
+details p{margin:0 0 10px;font-size:15px}
+
+.week li{margin:4px 0}
+.ej div{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}
+.ej span{color:var(--sub)} .ej b{text-align:right}
+.pdf{display:flex;gap:12px;align-items:center}
+.pdf .ic{width:46px;height:56px;border-radius:6px;background:var(--red);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
+.pdf b{display:block}
+
+footer{font-size:12px;color:var(--sub);line-height:1.7;margin-top:24px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+
+<header><div class="in">
+  <img src="img/icon.png" alt="ゆず先生">
+  <div>
+    <h1>ゆずのファンダ手帳 Web版</h1>
+    <p>チャートを開く前の1〜2分で、今日の確認を終わらせよう</p>
+  </div>
+</div></header>
+
+<nav><div class="in" id="nav">
+  <a href="#today">今日の確認</a>
+  <a href="#calendar">経済指標</a>
+  <a href="#news">ニュース</a>
+  <a href="#rates">金利</a>
+  <a href="#note">手帳</a>
+  <a href="#words">用語</a>
+  <a href="#gift">特典</a>
+</div></nav>
+
+<main class="wrap">
+
+<!-- ① 今日の確認 -->
+<section id="today">
+  <h2><span class="n">1</span>今日の確認</h2>
+  <div class="card">
+    <p class="today" id="todayDate"></p>
+    <p class="lead">上から順にチェック。終わったらチャートを開きます。</p>
+    <ul class="steps" id="steps">
+      <li><input type="checkbox" id="s1"><label for="s1" style="margin:0;font-weight:400"><b>重要度が一番高い指標だけ見る</b><span>下の「経済指標」で時間を確認して、手帳に書く</span></label></li>
+      <li><input type="checkbox" id="s2"><label for="s2" style="margin:0;font-weight:400"><b>ニュースの見出しを3つだけ読む</b><span>ドル円とゴールド。全部読まなくて大丈夫</span></label></li>
+      <li><input type="checkbox" id="s3"><label for="s3" style="margin:0;font-weight:400"><b>4時間足で今日の向きを決める</b><span>買いの日／売りの日／見送りの日</span></label></li>
+      <li><input type="checkbox" id="s4"><label for="s4" style="margin:0;font-weight:400"><b>4本の線を引く</b><span>前日の高値・前日の安値・スイング高値・スイング安値。朝9時の最初の15分足は箱で囲む</span></label></li>
+      <li><input type="checkbox" id="s5"><label for="s5" style="margin:0;font-weight:400"><b>今日の注意を1行書く</b><span>例：22:30 アメリカの雇用統計。前後は触らない</span></label></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:16px;margin-bottom:6px">市場が開く時間（日本時間）<span class="tag" id="dstTag"></span></h2>
+    <div class="sess" id="sess"></div>
+    <p class="small" style="margin:8px 0 0">アメリカの主な指標（雇用統計・CPIなど）は <b id="usTime"></b> ごろ、FOMCの結果は <b id="fomcTime"></b> ごろ（日本時間）。夏時間・冬時間は自動で切り替わります。</p>
+  </div>
+</section>
+
+<!-- ② 経済指標 -->
+<section id="calendar">
+  <h2><span class="n">2</span>今日の経済指標</h2>
+  <div class="card">
+    <p class="lead">重要度が一番高いものだけを表示しています（時間は日本時間）。発表の前後は値動きが急になりやすいので、触らない時間を決めておきましょう。</p>
+    <div class="tv" id="tvCalendar"></div>
+    <details style="margin-top:6px"><summary>英語の名前の読み方</summary>
+      <div class="ej" id="ej"></div>
+    </details>
+    <a class="btn sub" href="https://fx.minkabu.jp/indicators" target="_blank" rel="noopener">日本語のカレンダーで見る（みんかぶFX）</a>
+  </div>
+</section>
+
+<!-- ③ ニュース -->
+<section id="news">
+  <h2><span class="n">3</span>ドル円・ゴールドのニュース</h2>
+  <div class="card">
+    <div class="tv" id="tvTicker"></div>
+  </div>
+  <div class="card">
+    <p class="lead">見出しを上から3つだけ。全部読まなくて大丈夫です。</p>
+    <b>ドル円</b>
+    <a class="btn sub" href="https://fx.minkabu.jp/news?category=forex_overview" target="_blank" rel="noopener">今日の為替（みんかぶFX）</a>
+    <a class="btn sub" href="https://www.reuters.com/jp/markets/currencies/" target="_blank" rel="noopener">外国為替のニュース（ロイター）</a>
+    <b style="display:block;margin-top:14px">ゴールド</b>
+    <a class="btn sub" href="https://fu.minkabu.jp/news?category=commodity" target="_blank" rel="noopener">商品のニュース（みんかぶ先物）</a>
+  </div>
+</section>
+
+<!-- ④ 金利 -->
+<section id="rates">
+  <h2><span class="n">4</span>各国の政策金利</h2>
+  <div class="card">
+    <p class="lead">金利が上がる国の通貨は買われやすく、下がる国の通貨は売られやすい傾向があります。会合の日は、経済指標のカレンダーで確認できます。</p>
+    <div class="tv" id="tvRates"></div>
+  </div>
+</section>
+
+<!-- ⑤ 手帳 -->
+<section id="note">
+  <h2><span class="n">5</span>今日の手帳（1行でOK）</h2>
+  <div class="card">
+    <p class="lead">書いた内容は、このスマホの中だけに保存されます（ほかの人には見えません）。</p>
+    <label>今日の注意（指標の時間）</label>
+    <input type="text" id="fCaution" placeholder="例：22:30 アメリカの雇用統計。前後は触らない">
+    <label>4時間足で見た今日の向き</label>
+    <div class="seg" id="fDir">
+      <button data-v="買いの日">買いの日</button>
+      <button data-v="売りの日">売りの日</button>
+      <button data-v="見送りの日">見送り</button>
+    </div>
+    <label>入った理由</label>
+    <input type="text" id="fReason" placeholder="例：下のゾーンで反転を確認">
+    <label>損切りの位置</label>
+    <input type="text" id="fStop" placeholder="例：ゾーンの安値の少し下">
+    <label>結果</label>
+    <input type="text" id="fResult" placeholder="例：利確 +20pips／損切り −10pips／入らず">
+    <label>気づき</label>
+    <textarea id="fMemo" placeholder="例：指標の前に入りそうになった"></textarea>
+    <button class="btn" id="saveBtn">今日の1行を保存する</button>
+    <div class="saved" id="saved"></div>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:16px;margin-bottom:6px">これまでの記録</h2>
+    <p class="small" id="logEmpty" style="margin:0">まだ記録がありません。</p>
+    <ul class="log" id="log"></ul>
+    <button class="btn sub" id="weekBtn">直近7日分をコピーして見返す</button>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:16px;margin-bottom:6px">最初の1週間の進め方</h2>
+    <ul class="steps week" id="week">
+      <li><input type="checkbox" id="w1"><label for="w1" style="margin:0;font-weight:400"><b>1〜2日目</b><span>トレードの前に、経済指標の時間を確認して手帳に書く（トレードのやり方は今まで通りでOK）</span></label></li>
+      <li><input type="checkbox" id="w2"><label for="w2" style="margin:0;font-weight:400"><b>3〜4日目</b><span>それに加えて、4時間足で「買いの日・売りの日・見送りの日」を書く</span></label></li>
+      <li><input type="checkbox" id="w3"><label for="w3" style="margin:0;font-weight:400"><b>5〜6日目</b><span>入る前に、損切りの位置を書いてから入る</span></label></li>
+      <li><input type="checkbox" id="w4"><label for="w4" style="margin:0;font-weight:400"><b>7日目</b><span>1週間分を見返して、どんな時に負けていたかを一言で書く</span></label></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ⑥ 用語 -->
+<section id="words">
+  <h2><span class="n">6</span>つまずきやすい用語</h2>
+  <div class="card" id="glossary"></div>
+</section>
+
+<!-- ⑦ 特典 -->
+<section id="gift">
+  <h2><span class="n">7</span>動画の特典</h2>
+  <div class="card">
+    <div class="pdf">
+      <div class="ic">PDF</div>
+      <div><b>「4本の線の引き方」</b><span class="small">2本目の動画「水平線はこの4本だけ」の内容を1枚にまとめました</span></div>
+    </div>
+    <a class="btn" href="pdf/4hon-no-sen.pdf" target="_blank" rel="noopener">PDFを開く</a>
+  </div>
+
+  <div class="card" id="linksCard">
+    <a class="btn sub" href="https://lin.ee/9fYKgc4" target="_blank" rel="noopener">公式LINEに戻る</a>
+    <a class="btn sub hide" id="ytLink" href="#" target="_blank" rel="noopener">YouTubeで動画を見る</a>
+    <a class="btn sub hide" id="ocLink" href="#" target="_blank" rel="noopener">オープンチャット（勉強会）に参加する</a>
+  </div>
+
+  <div class="card hide" id="accountCard">
+    <h2 style="font-size:16px;margin-bottom:6px" id="accountTitle"></h2>
+    <p class="small" id="accountNote" style="margin:0"></p>
+    <a class="btn" id="accountLink" href="#" target="_blank" rel="noopener sponsored"></a>
+    <p class="small" style="margin:8px 0 0">※広告（アフィリエイト）を含みます。口座を作らなくても、この手帳や特典はすべて使えます。</p>
+  </div>
+</section>
+
+<footer>
+  <p>ゆずのファンダ手帳は、トレードの前の確認を助けるためのものです。売買の指示ではありません。特定の金融商品の売買をすすめるものではなく、利益を保証するものでもありません。投資はご自身の判断でお願いします。</p>
+  <p>経済指標・ニュース・金利の表示は TradingView のウィジェットを使っています。表示の正確さは提供元に準じます。</p>
+  <p>© ゆず先生のFX初心者教室</p>
+</footer>
+</main>
+
+<script>
+/* ============================================================
+   あとで手動で入れる所（ここだけ書き換えればOK）
+   空のままなら、そのボタンは表示されません。
+   ============================================================ */
+const CONFIG = {
+  youtube:  "",   // 例："https://www.youtube.com/@xxxx"
+  openchat: "",   // 例："https://line.me/ti/g2/xxxx"
+  // 口座のご案内：金融庁に登録している国内のFX会社だけを入れてください
+  account: {
+    url:   "",                     // 例：アフィリエイトのリンク
+    title: "口座のご案内",
+    note:  "",                     // 例：「〇〇証券（金融庁登録：関東財務局長（金商）第〇〇号）」
+    button:"口座開設のページを見る"
+  }
+};
+
+/* ---------- 日付 ---------- */
+const now = new Date();
+const wd = "日月火水木金土"[now.getDay()];
+document.getElementById("todayDate").textContent =
+  `${now.getMonth()+1}月${now.getDate()}日（${wd}）` + (now.getDay()===0||now.getDay()===6 ? "　今日は市場がお休みです" : "");
+const dayKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+
+/* ---------- 今日のチェック（毎日リセット） ---------- */
+const stKey = "yuzu_steps_" + dayKey;
+const st = JSON.parse(localStorage.getItem(stKey) || "{}");
+document.querySelectorAll("#steps input").forEach(cb=>{
+  cb.checked = !!st[cb.id]; cb.closest("li").classList.toggle("done", cb.checked);
+  cb.addEventListener("change", ()=>{ st[cb.id]=cb.checked; localStorage.setItem(stKey, JSON.stringify(st)); cb.closest("li").classList.toggle("done", cb.checked); });
+});
+const wk = JSON.parse(localStorage.getItem("yuzu_week") || "{}");
+document.querySelectorAll("#week input").forEach(cb=>{
+  cb.checked = !!wk[cb.id]; cb.closest("li").classList.toggle("done", cb.checked);
+  cb.addEventListener("change", ()=>{ wk[cb.id]=cb.checked; localStorage.setItem("yuzu_week", JSON.stringify(wk)); cb.closest("li").classList.toggle("done", cb.checked); });
+});
+
+/* ---------- 市場の時間（夏時間を自動で計算） ---------- */
+function offsetMin(tz, d){            // その地域の、UTCからのずれ（分）
+  const p = new Intl.DateTimeFormat("en-US",{timeZone:tz,hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}).formatToParts(d);
+  const g = t => +p.find(x=>x.type===t).value;
+  return (Date.UTC(g("year"),g("month")-1,g("day"),g("hour"),g("minute")) - Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),d.getUTCHours(),d.getUTCMinutes()))/60000;
+}
+function toJst(tz, h, m){            // その地域の h:m は日本時間で何時か
+  let t = h*60 + m - offsetMin(tz, now) + 540; t = ((t % 1440) + 1440) % 1440;
+  return [Math.floor(t/60), t%60];
+}
+const f = ([h,m]) => `${h}:${String(m).padStart(2,"0")}`;
+const sessions = [
+  ["東京",       [9,0],                          [15,0]],
+  ["ロンドン",   toJst("Europe/London",8,0),      toJst("Europe/London",16,30)],
+  ["ニューヨーク", toJst("America/New_York",8,0), toJst("America/New_York",17,0)],
+];
+const jstNow = (()=>{ const t=(now.getUTCHours()*60+now.getUTCMinutes()+540)%1440; return t; })();
+const inRange = (a,b)=>{ const s=a[0]*60+a[1], e=b[0]*60+b[1]; return s<e ? (jstNow>=s&&jstNow<e) : (jstNow>=s||jstNow<e); };
+document.getElementById("sess").innerHTML = sessions.map(([n,a,b])=>
+  `<div class="${inRange(a,b)?"now":""}">${n}</div><div class="${inRange(a,b)?"now":""}">${f(a)} 〜 ${f(b)}</div>`).join("");
+const usSummer = offsetMin("America/New_York", now) === -240;
+document.getElementById("dstTag").textContent = usSummer ? "いまは夏時間" : "いまは冬時間";
+document.getElementById("usTime").textContent = f(toJst("America/New_York",8,30));
+document.getElementById("fomcTime").textContent = f(toJst("America/New_York",14,0));
+
+/* ---------- TradingView のウィジェット ---------- */
+function tv(el, file, cfg){
+  const box = document.getElementById(el);
+  box.innerHTML = '<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div>';
+  const s = document.createElement("script");
+  s.src = "https://s3.tradingview.com/external-embedding/" + file; s.async = true;
+  s.innerHTML = JSON.stringify(cfg);
+  box.firstChild.appendChild(s);
+}
+tv("tvCalendar","embed-widget-events.js",{colorTheme:"light",isTransparent:true,width:"100%",height:500,locale:"ja",importanceFilter:"1",countryFilter:"us,jp,eu,gb,au,cn"});
+tv("tvTicker","embed-widget-market-quotes.js",{width:"100%",height:190,symbolsGroups:[{name:"いまの値段",symbols:[
+  {name:"FX:USDJPY",displayName:"ドル円"},{name:"OANDA:XAUUSD",displayName:"ゴールド"}]}],showSymbolLogo:true,isTransparent:true,colorTheme:"light",locale:"ja"});
+tv("tvRates","embed-widget-market-quotes.js",{width:"100%",height:280,symbolsGroups:[{name:"政策金利（％）",symbols:[
+  {name:"ECONOMICS:USINTR",displayName:"アメリカ"},{name:"ECONOMICS:JPINTR",displayName:"日本"},
+  {name:"ECONOMICS:EUINTR",displayName:"ユーロ圏"},{name:"ECONOMICS:GBINTR",displayName:"イギリス"},
+  {name:"ECONOMICS:AUINTR",displayName:"オーストラリア"}]}],showSymbolLogo:true,isTransparent:true,colorTheme:"light",locale:"ja"});
+
+/* ---------- 手帳 ---------- */
+const LOG = "yuzu_log";
+let dir = "";
+document.querySelectorAll("#fDir button").forEach(b=>b.addEventListener("click",()=>{
+  dir = (dir===b.dataset.v) ? "" : b.dataset.v;
+  document.querySelectorAll("#fDir button").forEach(x=>x.classList.toggle("on", x.dataset.v===dir));
+}));
+const ids = ["fCaution","fReason","fStop","fResult","fMemo"];
+function load(){ return JSON.parse(localStorage.getItem(LOG) || "[]"); }
+function render(){
+  const L = load().slice().reverse();
+  document.getElementById("logEmpty").classList.toggle("hide", L.length>0);
+  document.getElementById("log").innerHTML = L.map(e=>{
+    const parts = [e.dir, e.fCaution && "注意："+e.fCaution, e.fReason && "理由："+e.fReason, e.fStop && "損切り："+e.fStop, e.fResult && "結果："+e.fResult, e.fMemo && "気づき："+e.fMemo].filter(Boolean);
+    const esc = s => s.replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+    return `<li><button class="x" data-d="${e.date}">消す</button><span class="d">${e.date.slice(5).replace("-","/")}</span>　${esc(parts.join("／"))}</li>`;
+  }).join("");
+  document.querySelectorAll("#log .x").forEach(b=>b.addEventListener("click",()=>{
+    if(!confirm("この日の記録を消しますか？")) return;
+    localStorage.setItem(LOG, JSON.stringify(load().filter(e=>e.date!==b.dataset.d))); render();
+  }));
+}
+// 今日の分がすでにあれば入力欄に戻す
+const todays = load().find(e=>e.date===dayKey);
+if (todays){ ids.forEach(i=>document.getElementById(i).value = todays[i]||""); dir = todays.dir||""; document.querySelectorAll("#fDir button").forEach(x=>x.classList.toggle("on", x.dataset.v===dir)); }
+document.getElementById("saveBtn").addEventListener("click",()=>{
+  const e = {date:dayKey, dir}; ids.forEach(i=>e[i]=document.getElementById(i).value.trim());
+  const L = load().filter(x=>x.date!==dayKey); L.push(e); L.sort((a,b)=>a.date<b.date?-1:1);
+  localStorage.setItem(LOG, JSON.stringify(L)); render();
+  const s = document.getElementById("saved"); s.textContent = "保存しました"; setTimeout(()=>s.textContent="",2000);
+});
+document.getElementById("weekBtn").addEventListener("click", async ()=>{
+  const L = load().slice(-7);
+  if(!L.length){ alert("まだ記録がありません"); return; }
+  const txt = L.map(e=>[e.date, e.dir, e.fCaution, e.fReason, e.fStop, e.fResult, e.fMemo].filter(Boolean).join("／")).join("\n");
+  try{ await navigator.clipboard.writeText(txt); alert("直近"+L.length+"日分をコピーしました。メモ帳などに貼って、どんな時に負けていたか一言で書いてみましょう。"); }
+  catch(_){ prompt("コピーしてください", txt); }
+});
+render();
+
+/* ---------- 経済指標の英語名 ---------- */
+const EJ = [
+  ["Non Farm Payrolls","雇用統計（非農業部門雇用者数）"],["Unemployment Rate","失業率"],
+  ["CPI","消費者物価指数（MM＝前月比・YY＝前年比）"],["Core CPI","コアCPI（食品とエネルギーを除く）"],
+  ["Interest Rate Decision","政策金利の発表"],["Fed / FOMC","アメリカの中央銀行・金利を決める会議"],
+  ["BoJ","日本銀行"],["ECB","ヨーロッパの中央銀行"],["BoE","イギリスの中央銀行"],
+  ["GDP","国内総生産（国の景気の大きさ）"],["Retail Sales","小売売上高"],["PCE","個人消費支出（物価の目安）"],
+  ["ISM Manufacturing PMI","ISM製造業景況指数"],["Initial Jobless Clm","新規失業保険申請件数"],
+  ["ADP National Employment","ADP雇用統計"],["Consumer Confidence","消費者信頼感指数"],["Speech","要人の発言"],
+];
+document.getElementById("ej").innerHTML = EJ.map(([e,j])=>`<div><span>${e}</span><b>${j}</b></div>`).join("");
+
+/* ---------- 用語 ---------- */
+const WORDS = [
+  ["pips（ピップス）","値動きの大きさの単位です。ドル円なら0.01円が1pips。「損切り10pips」は0.10円分です。"],
+  ["スプレッド","買う値段と売る値段の差で、取引のたびにかかる実質的なコストです。指標の発表前後や早朝は広がりやすくなります。"],
+  ["損切り","損が小さいうちに決済して、負けを確定させることです。入る前に置く場所を決めて、入ったら動かしません。"],
+  ["利確（りかく）","利益が出ているところで決済して、利益を確定させることです。"],
+  ["ロット","取引する量の単位です。1ロットが何通貨かはFX会社によって違うので、最初に確認しましょう。"],
+  ["レバレッジ","預けたお金より大きな金額を取引できる仕組みです。日本の個人のFXは最大25倍までと決められています。"],
+  ["証拠金・ロスカット","証拠金は取引のために預けておくお金。損が大きくなって証拠金が足りなくなると、自動で決済されるのがロスカットです。"],
+  ["経済指標","各国が決まった日時に発表する景気の数字です。発表の前後は値動きが急になりやすいので、初心者は触らないのが安心です。"],
+  ["雇用統計（アメリカ）","アメリカの雇用の数字です。原則として毎月第1金曜日に発表され、大きく動きやすい指標の代表です。"],
+  ["CPI（消費者物価指数）","物の値段の上がり方を表す数字です。金利の予想に影響するので、大きく動きやすい指標です。"],
+  ["FOMC","アメリカの金利を決める会議で、年8回開かれます。結果の発表は日本時間の深夜〜早朝です。"],
+  ["政策金利","中央銀行が決める基準の金利です。金利が上がる国の通貨は買われやすい傾向があります。"],
+  ["日銀の金融政策決定会合","日本の金利などを決める会議です。結果の発表時間は決まっておらず、お昼ごろが多いです。"],
+  ["仲値（なかね）","銀行が毎朝9時55分に決める、その日の両替の基準のレートです。この前後でドル円が動くことがあります。"],
+  ["ローソク足・時間足","一定の時間の値動きを1本で表したのがローソク足。15分足は15分で1本、4時間足は4時間で1本です。"],
+  ["前日の高値・安値","前の日の中で一番高かった値段と一番安かった値段です。多くの人が見ているので、止まりやすい目安になります。"],
+  ["スイング高値・安値","チャートの山のてっぺん（高値）と谷の底（安値）です。直近で目立つものに線を引きます。"],
+  ["ゾーン","前日の安値とスイング安値の間のように、2本の線にはさまれた「止まりやすい範囲」のことです。"],
+  ["移動平均線","一定の期間の値段の平均をつないだ線です。線の向きで、大きな流れが上か下かを見ます。"],
+  ["押し目買い・戻り売り","上がる流れの中で少し下がった所で買うのが押し目買い、下がる流れの中で少し戻った所で売るのが戻り売りです。"],
+  ["見送り","条件がそろわない日に、あえて入らないことです。見送りも立派な判断です。"],
+];
+document.getElementById("glossary").innerHTML = WORDS.map(([w,d])=>`<details><summary>${w}</summary><p>${d}</p></details>`).join("");
+
+/* ---------- あとで入れるリンク ---------- */
+if (CONFIG.youtube){ const a=document.getElementById("ytLink"); a.href=CONFIG.youtube; a.classList.remove("hide"); }
+if (CONFIG.openchat){ const a=document.getElementById("ocLink"); a.href=CONFIG.openchat; a.classList.remove("hide"); }
+if (CONFIG.account.url){
+  document.getElementById("accountTitle").textContent = CONFIG.account.title;
+  document.getElementById("accountNote").textContent = CONFIG.account.note;
+  const a=document.getElementById("accountLink"); a.href=CONFIG.account.url; a.textContent=CONFIG.account.button;
+  document.getElementById("accountCard").classList.remove("hide");
+}
+
+/* ---------- 目次の今いる所 ---------- */
+const links=[...document.querySelectorAll("#nav a")];
+const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ links.forEach(a=>a.classList.toggle("on", a.getAttribute("href")==="#"+e.target.id)); const on=links.find(a=>a.classList.contains("on")); if(on){ const n=document.getElementById("nav"); n.scrollTo({left:on.offsetLeft-(n.clientWidth-on.clientWidth)/2,behavior:"smooth"}); } } }),{rootMargin:"-45% 0px -50% 0px"});
+document.querySelectorAll("main section").forEach(s=>io.observe(s));
+</script>
+</body>
+</html>
